@@ -12,6 +12,8 @@ namespace LLMTextGame.Services
     {
         public static string NewCampaign(string campaignName, string playerName)
         {
+            Directory.CreateDirectory(Consts.SaveDir);
+
             var fileName = campaignName.ToFileName();
             var savePath = Path.Join(Consts.SaveDir, $"{fileName}.db");
 
@@ -33,10 +35,11 @@ namespace LLMTextGame.Services
             {
                 Name = playerName,
                 MaxHp = 10,
+                CurrentHp = 10,
                 XpUntilNextLevel = 20
             };
 
-            connection.Execute("INSERT INTO Player VALUES (@Name, @MaxHp, @CurrentHp, @Gold, @Level, @CurrentXp, @XpUntilNextLevel, @CurrentRoomX, @CurrentRoomY, @CurrentRoomZ);");
+            connection.Execute("INSERT INTO Player VALUES (@Name, @MaxHp, @CurrentHp, @Gold, @Level, @CurrentXp, @XpUntilNextLevel, @CurrentRoomX, @CurrentRoomY, @CurrentRoomZ);", player);
 
             connection.Close();
             return savePath;

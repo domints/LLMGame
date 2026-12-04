@@ -16,7 +16,7 @@ namespace LLMTextGame.Services
             using var connection = new SqliteConnection($"Data Source={path}");
             connection.Open();
             var migrationTableCmd = connection.CreateCommand();
-            migrationTableCmd.CommandText = "CREATE TABLE _Migrations (name TEXT, timestamp INTEGER);";
+            migrationTableCmd.CommandText = "CREATE TABLE IF NOT EXISTS _Migrations (name TEXT, timestamp INTEGER);";
             migrationTableCmd.ExecuteNonQuery();
 
             ApplyMigrations(migrationTypes.OrderBy(t => t.Name), connection);
@@ -30,6 +30,7 @@ namespace LLMTextGame.Services
             migrationEntryCmd.CommandText = "INSERT INTO _Migrations VALUES ($name, $timestamp);";
             migrationEntryCmd.Parameters.AddWithValue("$name", name).DbType = System.Data.DbType.String;
             migrationEntryCmd.Parameters.AddWithValue("$timestamp", DateTimeOffset.UtcNow.ToUnixTimeSeconds()).DbType = System.Data.DbType.Int64;
+            migrationEntryCmd.ExecuteNonQuery();
         }
 
         public static void EnsureUpdated(string path)
@@ -37,6 +38,11 @@ namespace LLMTextGame.Services
             var type = typeof(IMigration);
             var migrationTypes = typeof(IMigration).Assembly.GetTypes().Where(p => type.IsAssignableFrom(p) && p != type).ToDictionary(mt => mt.Name);
             using var connection = new SqliteConnection($"Data Source={path}");
+            connection.Open();
+
+            var createMigrationTableCmd = connection.CreateCommand();
+            createMigrationTableCmd.CommandText = "CREATE TABLE IF NOT EXISTS _Migrations (name TEXT, timestamp INTEGER);";
+            createMigrationTableCmd.ExecuteNonQuery();
 
             var listMigrationsCmd = connection.CreateCommand();
             listMigrationsCmd.CommandText = "SELECT name FROM _Migrations;";

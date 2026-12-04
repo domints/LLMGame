@@ -39,12 +39,12 @@ namespace LLMTextGame.Windows
                 Y = 0
             };
             Add(chooseFrame);
-            chooseFrame.Add(_campaignList);
+            var loadStatusLabel = new Label { Text = "", X = 0, Y = Pos.AnchorEnd() };
+            chooseFrame.Add(_campaignList, loadStatusLabel);
             _campaignList.Width = Dim.Fill();
-            _campaignList.Height = Dim.Fill();
+            _campaignList.Height = Dim.Fill(1);
             _campaignList.CanFocus = true;
             _campaignList.TabStop = TabBehavior.TabStop;
-            // Add(_campaignList);
             var createFrame = new FrameView
             {
                 Title = "Create new campaign",
@@ -54,7 +54,7 @@ namespace LLMTextGame.Windows
             };
             Add(createFrame);
             CreateCampaignForm(createFrame);
-            FindCampaigns();
+            FindCampaigns(loadStatusLabel);
         }
 
         private void CreateCampaignForm(FrameView frame)
@@ -84,7 +84,7 @@ namespace LLMTextGame.Windows
             };
         }
 
-        private ObservableCollection<CampaignPickerListItem> FindCampaigns()
+        private void FindCampaigns(Label statusLabel)
         {
             if (!Directory.Exists(Consts.SaveDir))
                 Directory.CreateDirectory(Consts.SaveDir);
@@ -92,27 +92,31 @@ namespace LLMTextGame.Windows
             var savesList = Directory.GetFiles(Consts.SaveDir, "*.db");
 
             var result = new ObservableCollection<CampaignPickerListItem>();
+            int skipped = 0;
 
-            Task.Run(() =>
+            foreach (var save in savesList)
             {
-                foreach (var save in savesList)
+                try
                 {
-                    try
+                    using var conn = new SqliteConnection($"Data Source={save}");
+                    conn.Open();
+                    var campaignMeta = conn.QueryFirstOrDefault<Campaign>("SELECT * FROM Campaign;");
+                    if (campaignMeta == null)
                     {
-                        using (var conn = new SqliteConnection($"Data Source={save}"))
-                        {
-                            conn.Open();
-                            var campaignMeta = conn.QueryFirst<Campaign>("SELECT * FROM Campaign;");
-                            result.Add(new CampaignPickerListItem(campaignMeta.Name, campaignMeta.StartDate, campaignMeta.MinutesPlayed, save));
-                            
-                            conn.Close();
-                        }
+                        skipped++;
+                        continue;
                     }
-                    catch {}
-                }
-            });
 
-            return result;
+                    result.Add(new CampaignPickerListItem(campaignMeta.Name, campaignMeta.StartDate, campaignMeta.MinutesPlayed, save));
+                }
+                catch (SqliteException)
+                {
+                    skipped++;
+                }
+            }
+
+            _campaignList.SetSource(result);
+            statusLabel.Text = skipped > 0 ? $"{skipped} unreadable saves skipped" : "";
         }
     }
 }

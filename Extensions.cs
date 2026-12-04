@@ -57,7 +57,7 @@ namespace LLMTextGame
 
             foreach (char c in noDiacritics)
             {
-                if ((c >= 'a' && c <= 'z') || (c >= 0 && c <= 9))
+                if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))
                 {
                     sb.Append(c);
                     lastWasAlpha = true;
@@ -73,6 +73,9 @@ namespace LLMTextGame
                     lastWasAlpha = false;
                 }
             }
+
+            if (sb.Length == 0)
+                return string.Empty;
 
             return sb.ToString(0, lastWasAlpha ? sb.Length : sb.Length - 1);
         }
