@@ -7,6 +7,8 @@ namespace LLMTextGame
 {
     public class AppState
     {
-        CampaignState? campaign { get; set; }
+        public CampaignState? Campaign { get; set; }
+
+        public Type? NextWindow { get; set; }
     }
 }
