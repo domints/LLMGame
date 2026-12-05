@@ -17,5 +17,6 @@ namespace LLMTextGame.Models.CampaignDatabase
         public int CurrentRoomX { get; set; }
         public int CurrentRoomY { get; set; }
         public int CurrentRoomZ { get; set; }
+        public int LastProperRestHour { get; set; }
     }
 }

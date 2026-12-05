@@ -43,6 +43,7 @@ namespace LLMTextGame
         public string Description { get; set; } = string.Empty;
         public Item[]? Items { get; set; }
         public int Gold { get; set; }
+        public int Opened { get; set; }
     }
 
     public class Enemy
@@ -75,5 +76,8 @@ namespace LLMTextGame
         public RoomConnection Connections { get; set; }
         public Chest[]? Chests { get; set; }
         public Enemy[]? Enemies { get; set; }
+        public Item[]? Items { get; set; }
+        public string StoryContext { get; set; } = string.Empty;
+        public int Searched { get; set; }
     }
 }

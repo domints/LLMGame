@@ -11,5 +11,7 @@ namespace LLMTextGame.Models.CampaignDatabase
         public DateTime StartDate { get; set; }
         public DateTime LastSave { get; set; }
         public int MinutesPlayed { get; set; }
+        public string StoryContext { get; set; } = string.Empty;
+        public int CurrentHour { get; set; }
     }
 }

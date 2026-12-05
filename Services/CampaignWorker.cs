@@ -29,7 +29,7 @@ namespace LLMTextGame.Services
                 LastSave = DateTime.Now
             };
 
-            connection.Execute("INSERT INTO Campaign VALUES (@Name, @StartDate, @LastSave, @MinutesPlayed);", campaign);
+            connection.Execute("INSERT INTO Campaign (Name, StartDate, LastSave, MinutesPlayed) VALUES (@Name, @StartDate, @LastSave, @MinutesPlayed);", campaign);
 
             var player = new Player
             {
@@ -39,7 +39,7 @@ namespace LLMTextGame.Services
                 XpUntilNextLevel = 20
             };
 
-            connection.Execute("INSERT INTO Player VALUES (@Name, @MaxHp, @CurrentHp, @Gold, @Level, @CurrentXp, @XpUntilNextLevel, @CurrentRoomX, @CurrentRoomY, @CurrentRoomZ);", player);
+            connection.Execute("INSERT INTO Player (Name, MaxHp, CurrentHp, Gold, Level, CurrentXp, XpUntilNextLevel, CurrentRoomX, CurrentRoomY, CurrentRoomZ) VALUES (@Name, @MaxHp, @CurrentHp, @Gold, @Level, @CurrentXp, @XpUntilNextLevel, @CurrentRoomX, @CurrentRoomY, @CurrentRoomZ);", player);
 
             connection.Close();
             return savePath;
