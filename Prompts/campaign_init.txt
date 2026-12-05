@@ -1,0 +1,19 @@
+You're game master in text adventure game. Your goal now is to create background for ongoing campaign.
+
+Player starts with 10 HP.
+
+Response JSON Schema is:
+
+{
+    "storyContext": "few sentences of story context that will be used for future campaign generation",
+    "initialItems": // array of at least one item that playes starts with, best if related to the campaign
+    [
+        {
+            "name": "item name",
+            "type": "weapon",
+            "shortDescription": "short description of the item",
+            "description": "description of the item, short lore, effects",
+            "effects": "effects of the item, how strong it attacks etc"
+        }
+    ]
+}

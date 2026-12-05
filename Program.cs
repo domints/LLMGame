@@ -2,13 +2,14 @@
 using LLMTextGame.Windows;
 using LLMTextGame;
 using LLMTextGame.Config;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using OpenAI;
 using Terminal.Gui.App;
 using Terminal.Gui.Configuration;
 using Terminal.Gui.Views;
+using LLMTextGame.LLMServices;
 
 var configuration = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
@@ -22,15 +23,18 @@ services.AddSingleton<AppState>();
 
 services.RegisterWindows();
 
+services.AddSingleton<PromptManager>();
 var openAiConfig = configuration.GetRequiredSection<OpenAIConfig>("OpenAI");
-OpenAIClient conn = new OpenAIClient(new ApiKeyCredential(openAiConfig.ApiKey), new OpenAIClientOptions()
+services.AddSingleton(new OpenAI.Chat.ChatClient(openAiConfig.ModelId, new ApiKeyCredential(openAiConfig.ApiKey), new OpenAI.OpenAIClientOptions
 {
     Endpoint = new Uri(openAiConfig.Endpoint)
-});
-conn.GetChatClient(openAiConfig.ModelId);
+} ).AsIChatClient());
+services.AddSingleton<ICampaignInitializer, CampaignInitializer>();
+services.AddTransient<IRoomGenerationService, RoomGenerationService>();
 
-services.AddSingleton(conn);
+
 var provider = services.BuildServiceProvider();
+
 TextFieldSettings.Current = TextFieldSettings.Default with { DefaultCursorStyle = Terminal.Gui.Drivers.CursorStyle.BlinkingBlock };
 using IApplication app = Application.Create();
 app.Init();
