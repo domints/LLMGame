@@ -11,6 +11,7 @@ namespace LLMTextGame.LLMServices
 
         public string RoomGenerator => _prompts.GetValueOrDefault("room_generator", string.Empty);
         public string CampaignInitializer => _prompts.GetValueOrDefault("campaign_init", string.Empty);
+        public string RoomSummarizer => _prompts.GetValueOrDefault("room_summarizer", string.Empty);
 
         public PromptManager()
         {

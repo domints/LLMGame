@@ -10,6 +10,7 @@ using Terminal.Gui.App;
 using Terminal.Gui.Configuration;
 using Terminal.Gui.Views;
 using LLMTextGame.LLMServices;
+using LLMTextGame.Services;
 
 var configuration = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
@@ -31,6 +32,9 @@ services.AddSingleton(new OpenAI.Chat.ChatClient(openAiConfig.ModelId, new ApiKe
 } ).AsIChatClient());
 services.AddSingleton<ICampaignInitializer, CampaignInitializer>();
 services.AddTransient<IRoomGenerationService, RoomGenerationService>();
+services.AddSingleton<ConnectionManager>();
+services.AddTransient<IRoomSummarizer, RoomSummarizer>();
+services.AddTransient<IRoomSummaryPersister, RoomSummaryPersister>();
 
 
 var provider = services.BuildServiceProvider();

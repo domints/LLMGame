@@ -78,6 +78,7 @@ namespace LLMTextGame
         public Enemy[]? Enemies { get; set; }
         public Item[]? Items { get; set; }
         public string StoryContext { get; set; } = string.Empty;
+        public string CompactedContext { get; set; } = string.Empty;
         public int Searched { get; set; }
     }
 }
